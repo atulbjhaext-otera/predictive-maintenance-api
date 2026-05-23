@@ -1,8 +1,18 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import joblib, numpy as np, pandas as pd
 
 app = FastAPI()
+
+# ← This is the fix — allows browser requests from anywhere
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 model    = joblib.load('failure_model.pkl')
 scaler   = joblib.load('scaler.pkl')
 FEATURES = joblib.load('feature_names.pkl')
@@ -39,4 +49,3 @@ def predict(reading: SensorReading):
 @app.get("/health")
 def health():
     return {"status": "ok"}
-
